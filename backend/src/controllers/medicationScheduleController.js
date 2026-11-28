@@ -121,7 +121,8 @@ const getMedicationSchedules = async (req, res) => {
     // Confirm that the medication belongs to the user
     const medication = await Medication.findOne({
       _id: medicationId,
-      userId
+      userId,
+      deletedAt: null
     });
 
     if (!medication) {

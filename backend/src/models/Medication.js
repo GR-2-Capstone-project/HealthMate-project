@@ -23,6 +23,15 @@ const medicationSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Dosage information is required'],
       trim: true
+    },
+
+    // NEW: records WHEN the medication was deleted.
+    // null means "not deleted". A date means "deleted at that moment".
+    // The record stays in the database, so old logs and history keep working.
+    // This is the same idea you already use for schedules.
+    deletedAt: {
+      type: Date,
+      default: null
     }
   },
   {

@@ -4,7 +4,8 @@ const {
   createMedication,
   getMedications,
   getMedicationById,
-  updateMedication
+  updateMedication,
+  deleteMedication
 } = require('../controllers/medicationController');
 
 // Create medication routes
@@ -25,6 +26,9 @@ const createMedicationRoutes = () => {
 
   // Update a medication
   router.patch('/:medicationId', updateMedication);
+
+  // Delete a medication
+  router.delete('/:medicationId', deleteMedication);
 
   return router;
 };
