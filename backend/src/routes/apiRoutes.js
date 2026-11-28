@@ -5,6 +5,7 @@ const createMedicationScheduleRoutes = require('./medicationScheduleRoutes');
 const createMedicationLogRoutes = require('./medicationLogRoutes');
 const createReminderRoutes = require('./reminderRoutes');
 const createDashboardRoutes = require('./dashboardRoutes');
+const createPushRoutes = require('./pushRoutes');
 
 // Combine all authenticated API routes
 const createApiRoutes = (authenticate) => {
@@ -31,6 +32,8 @@ const createApiRoutes = (authenticate) => {
 
   // Dashboard
   router.use(createDashboardRoutes());
+
+  router.use(createPushRoutes());
 
   return router;
 };

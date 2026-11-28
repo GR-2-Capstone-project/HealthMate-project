@@ -4,6 +4,7 @@ const Reminder = require('../models/Reminder');
 
 const Medication = require('../models/Medication');
 const MedicationSchedule = require('../models/MedicationSchedule');
+const { createRemindersForSchedule } = require('../utils/reminderGenerator');
 
 const {
   createScheduleSchema,
@@ -66,6 +67,9 @@ const createMedicationSchedule = async (req, res) => {
       ...value,
       medicationId: medication._id
     });
+
+    // Create the reminders for this new schedule, using the user's time zone
+    await createRemindersForSchedule(schedule, req.user.timeZone);
 
     return res.status(201).json({
       status: 'success',
@@ -223,35 +227,18 @@ const updateMedicationSchedule = async (req, res) => {
       });
     }
 
-    // Check whether existing reminders may need replacement
-    const timingChanged = [
-      'frequency',
-      'scheduledTimes',
-      'startDate',
-      'endDate'
-    ].some(field => Object.prototype.hasOwnProperty.call(value, field));
-
     // Apply the validated changes
     Object.assign(schedule, value);
-
     await schedule.save();
 
-    // Cancel pending reminders when necessary
-    if (
-      timingChanged ||
-      schedule.status === 'inactive' ||
-      schedule.remindersEnabled === false
-    ) {
-      await Reminder.updateMany(
-        {
-          scheduleId: schedule._id,
-          notificationStatus: 'pending'
-        },
-        {
-          $set: { notificationStatus: 'cancelled' }
-        }
-      );
-    }
+    // Cancel the old pending reminders...
+    await Reminder.updateMany(
+      { scheduleId: schedule._id, notificationStatus: 'pending' },
+      { $set: { notificationStatus: 'cancelled' } }
+    );
+
+    // ...then create fresh ones that match the updated schedule
+    await createRemindersForSchedule(schedule, req.user.timeZone);
 
     return res.status(200).json({
       status: 'success',

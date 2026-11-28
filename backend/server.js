@@ -1,5 +1,6 @@
 // Load environment variables
 require('dotenv').config();
+const { startReminderJob } = require('./src/jobs/reminderJob');
 
 // Import the Express application
 const app = require('./src/app');
@@ -14,6 +15,7 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   try {
     await connectDB();
+    startReminderJob();
 
     app.listen(PORT, () => {
       console.log(`HealthMate API is listening on port ${PORT}`);
